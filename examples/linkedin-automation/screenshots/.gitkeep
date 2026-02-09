@@ -1,0 +1,35 @@
+# Screenshots
+
+This directory contains screenshots for the LinkedIn automation workflow.
+
+## Recommended Screenshots
+
+1. **workflow-overview.png**: Full workflow canvas view
+2. **agent-config.png**: AI Agent node configuration
+3. **vector-store-setup.png**: Vector store configuration
+4. **example-output.png**: Sample LinkedIn post generated
+5. **data-table-schema.png**: Repository state tracking table
+
+## How to Add Screenshots
+
+1. Take clear screenshots at 1920x1080 or higher
+2. Crop to show relevant content
+3. Use descriptive filenames
+4. Update README.md to reference screenshots
+5. Keep file sizes under 1MB (optimize if needed)
+
+## Tools for Screenshots
+
+- macOS: Cmd+Shift+4
+- Windows: Windows+Shift+S
+- Linux: Flameshot, GNOME Screenshot
+
+## Image Optimization
+
+```bash
+# Using ImageMagick
+convert original.png -resize 1920x1080 -quality 85 optimized.png
+
+# Using pngquant
+pngquant --quality=80-90 screenshot.png
+```

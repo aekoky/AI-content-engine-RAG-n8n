@@ -1,0 +1,70 @@
+# n8n
+.n8n/
+*.env
+.env.local
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+*.egg-info/
+dist/
+build/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+logs/
+*.log
+
+# Docker
+docker-compose.override.yml
+
+# Temporary files
+*.tmp
+*.bak
+*.cache
+
+# API Keys and Secrets
+secrets/
+credentials/
+*.pem
+*.key
+
+# Test outputs
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Screenshots (until ready to commit)
+screenshots/*.png
+screenshots/*.jpg
+!screenshots/.gitkeep
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# OS
+Thumbs.db
+.DS_Store

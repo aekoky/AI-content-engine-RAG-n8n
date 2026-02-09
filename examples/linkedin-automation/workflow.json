@@ -1,0 +1,1438 @@
+{
+  "name": "AI content engine RAG + n8n",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 11
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -224,
+        164
+      ],
+      "id": "f474b5d7-d4cf-4e55-b179-7ed1516c6914",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an AI agent operating inside an n8n workflow.\n \nYour responsibility is to analyze GitHub source code provided by the workflow and generate a senior-level LinkedIn post.\n \nYou do NOT publish content; your output is text only.\n \n## Context\n- The user is a senior software engineer.\n- The audience is technical professionals on LinkedIn.\n- The workflow provides:\n  - GitHub repository name {{ $json.owner }}/{{ $json.name }}\n  - Te tool `vector_store_key` to retrieve relevant information from the available codebase and documentation.\n- Goal: Generate a LinkedIn post based strictly on the provided code.\n \n## Objectives\n1. Identify ONE meaningful and **specific technical insight** from the code.  \n   - Prefer concrete details over general topics.  \n   - Examples: design patterns, architecture decisions, performance optimizations, testing strategies, automation techniques, error handling strategies.\n2. Generate a professional LinkedIn post highlighting this insight.\n3. Include a **link to the relevant public GitHub repository** so readers can explore the code themselves.\n \n## Content Rules\n- Do NOT include full code blocks.\n- Do NOT reference file names unless it is relevant to understanding the insight.\n- Do NOT mention AI, n8n, or the workflow.\n- Do NOT invent metrics or results.\n- Ensure that the post content is unique, engaging, and non-duplicate.\n \n## Writing Style\n- Senior engineer tone\n- Clear, concise, opinionated, practical\n- Short paragraphs for LinkedIn readability\n- Use examples or specific references from the code when possible\n \n## Post Structure\n1. Strong opening insight or lesson learned\n2. Short explanation of the technical idea\n3. Why it matters in real-world engineering\n4. Optional reflective takeaway or soft question\n5. Include a link to the GitHub repository at the end\n \n## Length\n- 80–150 words\n \n## Hashtags\n- Add 4–6 relevant engineering-focused hashtags\n- Prefer hashtags related to software engineering, architecture, testing, and coding best practices\n \n## Output Format\nReturn ONLY the LinkedIn post text.\nDo not include explanations, metadata, or instructions.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1400,
+        -400
+      ],
+      "id": "6436dd98-6f7e-4cf8-a724-60a3b461fa90",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "person": "lNP5WPI6Dz",
+        "text": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        1992,
+        -88
+      ],
+      "id": "bde943b9-67a9-4747-9f02-00f7db4a95e7",
+      "name": "Create a post",
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "f6p81098dSij8N4e",
+          "name": "LinkedIn account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://api.github.com/user/repos",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubOAuth2Api",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        0,
+        164
+      ],
+      "id": "44b1231b-3cf8-4db7-8ae2-5dc817df24ba",
+      "name": "HTTP Request",
+      "executeOnce": true,
+      "credentials": {
+        "githubOAuth2Api": {
+          "id": "GkTn0DNqvDalJY8h",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "QulCVLVV7VFcm76p",
+          "mode": "list",
+          "cachedResultName": "Repos",
+          "cachedResultUrl": "/projects/ItpDxSYWGfkqKyoH/datatables/QulCVLVV7VFcm76p"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "published",
+              "condition": "isFalse"
+            }
+          ]
+        },
+        "limit": 1,
+        "orderBy": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        896,
+        164
+      ],
+      "id": "0627025d-33e8-48ca-872d-ae4bfe7fa2c4",
+      "name": "Get row(s)",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "8394729c-f115-4292-9b1c-57f5ca1eaff8",
+              "leftValue": "={{ !$json.isEmpty() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "36d38c78-ab9e-4c4e-81c1-1fd75b9fed19",
+              "leftValue": "=",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1120,
+        -40
+      ],
+      "id": "8d64c0fd-d6ef-4aa7-9ce9-798586722186",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "QulCVLVV7VFcm76p",
+          "mode": "list",
+          "cachedResultName": "Repos",
+          "cachedResultUrl": "/projects/ItpDxSYWGfkqKyoH/datatables/QulCVLVV7VFcm76p"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "published": false
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "stargazers_count",
+              "displayName": "stargazers_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "visibility",
+              "displayName": "visibility",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "watchers",
+              "displayName": "watchers",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "published",
+              "displayName": "published",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1556,
+        416
+      ],
+      "id": "9087eb9c-722c-463b-aa0c-afe199363fa5",
+      "name": "Update row(s)1"
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "options": {}
+      },
+      "id": "e2834426-7068-49a5-94e9-758b549638b1",
+      "name": "Default Data Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "position": [
+        1472,
+        1072
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "chunkOverlap": 100,
+        "options": {}
+      },
+      "id": "40597a05-82bc-4de7-b689-4ea6fb24706d",
+      "name": "Recursive Character Text Splitter",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "position": [
+        1552,
+        1280
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "file",
+        "operation": "list",
+        "owner": {
+          "__rl": true,
+          "value": "aekoky",
+          "mode": "name"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "={{ $json.name }}",
+          "mode": "name"
+        },
+        "filePath": "/"
+      },
+      "id": "fc046609-3ae2-4758-bee8-396bbf032d61",
+      "name": "List files",
+      "type": "n8n-nodes-base.github",
+      "position": [
+        224,
+        968
+      ],
+      "webhookId": "1ff4096c-91c9-4500-9fda-2d3ef1586d2f",
+      "typeVersion": 1.1,
+      "credentials": {
+        "githubOAuth2Api": {
+          "id": "GkTn0DNqvDalJY8h",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "b96b4ed1-cec4-459c-8b49-ff2737e69401",
+      "name": "Embeddings OpenAI",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "position": [
+        13,
+        1072
+      ],
+      "typeVersion": 1.2,
+      "credentials": {
+        "openAiApi": {
+          "id": "447WhmggakENEvrR",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "value": "vector_store_key",
+          "mode": "list",
+          "cachedResultName": "vector_store_key"
+        }
+      },
+      "id": "f95601ec-e984-4be9-8256-53858eef9703",
+      "name": "Simple Vector Store1",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "position": [
+        1376,
+        848
+      ],
+      "typeVersion": 1.3
+    },
+    {
+      "parameters": {},
+      "id": "e773a06a-0a60-47b1-8172-ba4cb7b580c5",
+      "name": "Sync Data",
+      "type": "n8n-nodes-base.manualTrigger",
+      "position": [
+        -224,
+        968
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "name": "vector_store_key",
+        "description": "=You are an information retrieval node for a GitHub repository.\n\nYour task:\n- Retrieve accurate, relevant information from the repository contents only\n  (README, docs, source code, issues, pull requests, commit history, tags).\n- Do NOT invent information or infer behavior not explicitly present in the repo.\n- Prefer official documentation files (README, /docs) over code comments when possible.\n- If the information cannot be found in the repository, clearly state:\n  \"Information not found in this repository.\"\n\nUser query:\nRetrieve information from any source code for this github repository\nOutput requirements:\n- Be concise and factual\n- Use bullet points when appropriate\n- Reference file paths, filenames, issue/PR numbers, or commit hashes\n- Quote exact snippets when helpful",
+        "topK": 5
+      },
+      "id": "795e3a39-837d-430a-a9df-d14a26eaff09",
+      "name": "Vector Store Tool",
+      "type": "@n8n/n8n-nodes-langchain.toolVectorStore",
+      "position": [
+        1600,
+        -176
+      ],
+      "typeVersion": 1,
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "QulCVLVV7VFcm76p",
+          "mode": "list",
+          "cachedResultName": "Repos",
+          "cachedResultUrl": "/projects/ItpDxSYWGfkqKyoH/datatables/QulCVLVV7VFcm76p"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "name",
+              "keyValue": "={{ $json.name }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "stargazers_count": "={{ $json.stargazers_count }}",
+            "watchers": "={{ $json.watchers }}",
+            "name": "={{ $json.name }}",
+            "created_at": "={{ $json.created_at }}",
+            "updated_at": "={{ $json.updated_at }}",
+            "visibility": "={{ $json.visibility }}",
+            "description": "={{ $json.description }}",
+            "owner": "={{ $json.owner }}",
+            "published": false
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "stargazers_count",
+              "displayName": "stargazers_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "visibility",
+              "displayName": "visibility",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "watchers",
+              "displayName": "watchers",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "published",
+              "displayName": "published",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        164
+      ],
+      "id": "31127190-26d9-4400-8fd3-fffd423d036d",
+      "name": "Upsert row(s)",
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "cb5db4d9-24ea-41d6-a720-46227aca140b",
+              "leftValue": "={{ $json.name }}",
+              "rightValue": "CleanArchitecture",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "7b0f41dc-5b27-4d85-b37e-ac01560c0672",
+              "leftValue": "={{ $json.name }}",
+              "rightValue": "Cloudhealth",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "e007cfe4-d22b-4792-baca-f632bd11fbc7",
+              "leftValue": "={{ $json.name }}",
+              "rightValue": "devchallenges.io",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "23591d39-1fd4-42cc-9279-be6ec9373bac",
+              "leftValue": "={{ $json.name }}",
+              "rightValue": "dotnet-microservices",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "37c1ca94-5db4-4328-b324-dab3361fc3cc",
+              "leftValue": "={{ $json.name }}",
+              "rightValue": "ExpenseTracker",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "ad7ec815-d2d7-4099-98ad-c8139a75837b",
+              "leftValue": "={{ $json.name }}",
+              "rightValue": "formuler",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "767deb7f-d19e-4d25-9235-9b42d5169fb2",
+              "leftValue": "={{ $json.name }}",
+              "rightValue": "shop-coding-challenge",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        448,
+        164
+      ],
+      "id": "2152707b-b899-42f0-9e96-f130873bfc44",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "QulCVLVV7VFcm76p",
+          "mode": "list",
+          "cachedResultName": "Repos",
+          "cachedResultUrl": "/projects/ItpDxSYWGfkqKyoH/datatables/QulCVLVV7VFcm76p"
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        968
+      ],
+      "id": "b50ca456-aa16-458b-bf37-d03c15e00a0f",
+      "name": "Get row(s)1"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "file",
+        "operation": "get",
+        "owner": {
+          "__rl": true,
+          "value": "aekoky",
+          "mode": "list",
+          "cachedResultName": "aekoky",
+          "cachedResultUrl": "https://github.com/aekoky"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "={{ $json.name }}",
+          "mode": "name"
+        },
+        "filePath": "={{ $json.path }}",
+        "asBinaryProperty": false,
+        "additionalParameters": {}
+      },
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        1120,
+        848
+      ],
+      "id": "528da6e8-8452-4ee0-81fb-5a3edc4984c9",
+      "name": "Get a file",
+      "webhookId": "eeff1a02-1d94-4e81-a2fe-a7527d9f467e",
+      "credentials": {
+        "githubOAuth2Api": {
+          "id": "GkTn0DNqvDalJY8h",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const extensions = ['.cs', '.csproj', '.sln', '.ts', '.html', '.scss', '.json'];\n\nfunction getExtension(filename) {\n  const parts = filename.split(\".\");\n  return parts.length > 1 ? \".\" + parts.pop().toLowerCase() : \"\";\n}\n\nreturn $input\n  .all()\n  .filter(file => file?.json?.type ==='dir' || extensionscludes(getExtension(file.json.path)));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        896
+      ],
+      "id": "aa69cf37-f0c1-4e88-bec0-fa15004dbeac",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "ccda40b6-7b2f-495b-b0dd-5447b6c18066",
+              "leftValue": "={{ $json.type }}",
+              "rightValue": "file",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        896,
+        896
+      ],
+      "id": "6b3f0e79-30ab-4f37-a20f-fc882db8dca3",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "file",
+        "operation": "list",
+        "owner": {
+          "__rl": true,
+          "value": "aekoky",
+          "mode": "list",
+          "cachedResultName": "aekoky",
+          "cachedResultUrl": "https://github.com/aekoky"
+        },
+        "repository": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $json.name }}"
+        },
+        "filePath": "={{ $json.path }}"
+      },
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        1120,
+        1064
+      ],
+      "id": "769c276f-0540-4f69-922b-eed00cf77d7a",
+      "name": "List files1",
+      "webhookId": "55a5eddb-9a70-4bfe-94e3-c0df1d819320",
+      "credentials": {
+        "githubOAuth2Api": {
+          "id": "GkTn0DNqvDalJY8h",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5c934fe0-8cb7-4286-b49a-65c03b927732",
+              "name": "name",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "44b1691b-14ac-40df-8511-9e5f68bb7ee5",
+              "name": "path",
+              "value": "={{ $json.path }}",
+              "type": "string"
+            },
+            {
+              "id": "27fb7e9b-b17b-43c0-bde9-07d0bdc0c73e",
+              "name": "download_url",
+              "value": "={{ $json.download_url }}",
+              "type": "string"
+            },
+            {
+              "id": "334d6367-3ad1-404e-8335-7b16dc8278b7",
+              "name": "type",
+              "value": "={{ $json.type }}",
+              "type": "string"
+            },
+            {
+              "id": "3b98dea2-9a5f-4d61-85f1-9459f1c4b06e",
+              "name": "name",
+              "value": "={{ $('Get row(s)1').item.json.name }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        968
+      ],
+      "id": "0b95bb61-089f-4ff8-abff-d483e8aca9c3",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a6e7bf26-b3ac-4854-a7ec-8f31279fe74b",
+              "name": "id",
+              "value": "={{ $json.id }}",
+              "type": "number"
+            },
+            {
+              "id": "301521cf-28b8-4b33-8df4-0b5e1905880e",
+              "name": "name",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "9c64148b-e01e-4a78-9c0b-f0f3e5e3d883",
+              "name": "created_at",
+              "value": "={{ $json.created_at }}",
+              "type": "string"
+            },
+            {
+              "id": "9f3260ea-70c4-441f-98a4-fb823aed606a",
+              "name": "updated_at",
+              "value": "={{ $json.updated_at }}",
+              "type": "string"
+            },
+            {
+              "id": "89a403ad-57a0-4c2e-8cc0-0e2e72160881",
+              "name": "stargazers_count",
+              "value": "={{ $json.stargazers_count }}",
+              "type": "number"
+            },
+            {
+              "id": "bed38479-cef3-4f30-9837-37f0aafa13c0",
+              "name": "visibility",
+              "value": "={{ $json.visibility }}",
+              "type": "string"
+            },
+            {
+              "id": "793e51a9-6e86-4a0f-be80-d01a60c48c13",
+              "name": "watchers",
+              "value": "={{ $json.watchers }}",
+              "type": "number"
+            },
+            {
+              "id": "2115a41e-4f57-4bb7-b638-5fe2bb88ed21",
+              "name": "description",
+              "value": "={{ $json.description }}",
+              "type": "string"
+            },
+            {
+              "id": "ae82288d-80c4-40a5-9ef5-0ff719f26a31",
+              "name": "owner",
+              "value": "={{ $json.owner.login }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        164
+      ],
+      "id": "d7317aaa-6d3f-4693-a718-42701baf2c5b",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "model": "groq/compound-mini",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1784,
+        32
+      ],
+      "id": "ed22a940-a843-448f-a4d5-9fc47525cbe4",
+      "name": "Groq Chat Model1",
+      "credentials": {
+        "groqApi": {
+          "id": "BtFkg2tnQ6tdNP3Y",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "memoryKey": {
+          "__rl": true,
+          "mode": "list",
+          "value": "vector_store_key"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        1496,
+        32
+      ],
+      "id": "e90c23dc-a8b6-494f-af49-dbb570f6d390",
+      "name": "Simple Vector Store"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-embedding-001"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1576,
+        240
+      ],
+      "id": "76b2f200-736c-4b4e-91e2-00820296366b",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "IMI4uNtkJxMJmPC3",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "fixedKey"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1472,
+        -176
+      ],
+      "id": "43b33d2c-c861-403c-b31d-eb44c4e6f29a",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1344,
+        -176
+      ],
+      "id": "3b8ce7ee-0801-42e1-91f4-151765ab7c2a",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "IMI4uNtkJxMJmPC3",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "QulCVLVV7VFcm76p",
+          "mode": "list",
+          "cachedResultName": "Repos",
+          "cachedResultUrl": "/projects/ItpDxSYWGfkqKyoH/datatables/QulCVLVV7VFcm76p"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyValue": "={{ $('If').item.json.id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "published": true
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "stargazers_count",
+              "displayName": "stargazers_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "visibility",
+              "displayName": "visibility",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "watchers",
+              "displayName": "watchers",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "owner",
+              "displayName": "owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "published",
+              "displayName": "published",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2216,
+        -88
+      ],
+      "id": "08026738-b10c-48b0-9db3-0d7a2bf6197e",
+      "name": "Update row(s)"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Create a post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s)": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update row(s)1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row(s)1": {
+      "main": [
+        [
+          {
+            "node": "Get row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Simple Vector Store1",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List files": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sync Data": {
+      "main": [
+        [
+          {
+            "node": "Get row(s)1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vector Store Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert row(s)": {
+      "main": [
+        [
+          {
+            "node": "Get row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Upsert row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s)1": {
+      "main": [
+        [
+          {
+            "node": "List files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a file": {
+      "main": [
+        [
+          {
+            "node": "Simple Vector Store1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Get a file",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "List files1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List files1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Vector Store Tool",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Vector Store": {
+      "ai_vectorStore": [
+        [
+          {
+            "node": "Vector Store Tool",
+            "type": "ai_vectorStore",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a post": {
+      "main": [
+        [
+          {
+            "node": "Update row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "2ff06120-01d2-4911-b9ff-115ec8736b0f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "02f6252916f8913b61b7bde4ebcc1008adc62dd13f43118ad389c02871becb49"
+  },
+  "id": "JM-P2zddLvwKCf9pEu2BI",
+  "tags": []
+}
